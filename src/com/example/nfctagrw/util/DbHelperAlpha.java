@@ -1,5 +1,6 @@
 package com.example.nfctagrw.util;
 
+import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
@@ -33,11 +34,12 @@ public class DbHelperAlpha {
 
     private void CreateTable() {
         try {
+            // Added missing commas between column definitions
             mDataBaseUserInfo.execSQL("CREATE TABLE t_taguser ("
-                    + "_USERID TEXT PRIMARY KEY " + "_FIRSTNAME TEXT"
+                    + "_USERID TEXT PRIMARY KEY, " + "_FIRSTNAME TEXT, "
                     + "_LASTNAME TEXT" + ");");
             mDataBaseTagInfo.execSQL("CREATE TABLE t_taginfo ("
-                    + "_USERID INTEGER PRIMARY KEY," + "_TAGINFO TEXT" + ");");
+                    + "_USERID INTEGER PRIMARY KEY, " + "_TAGINFO TEXT" + ");");
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -47,30 +49,46 @@ public class DbHelperAlpha {
     }
 
     public boolean InsertUserInfo(String uid, String firstname, String lasname) {
-        String sql = "";
         try {
-            sql = "insert into t_user values('" + uid + "','" + firstname
-                    + "','" + lasname + "')";
-            mDataBaseUserInfo.execSQL(sql);
-            Log.v(TAG, "insert Table t_user ok");
-            return true;
+            // Using ContentValues to prevent SQL injection
+            ContentValues values = new ContentValues();
+            values.put("_USERID", uid);
+            values.put("_FIRSTNAME", firstname);
+            values.put("_LASTNAME", lasname);
 
+            // Fixed table name to t_taguser
+            long rowId = mDataBaseUserInfo.insert("t_taguser", null, values);
+            if (rowId != -1) {
+                Log.v(TAG, "insert Table t_taguser ok");
+                return true;
+            } else {
+                Log.e(TAG, "insert Table t_taguser failed");
+                return false;
+            }
         } catch (Exception e) {
-            Log.v(TAG, "insert Table t_user err ,sql: " + sql);
+            Log.e(TAG, "insert Table t_taguser err");
             return false;
         }
     }
 
     public boolean InsertTAGInfo(String uid, String taginfo) {
-        String sql = "";
         try {
-            sql = "insert into t_user values('" + uid + "','" + taginfo + "')";
-            mDataBaseUserInfo.execSQL(sql);
-            Log.v(TAG, "insert Table t_user ok");
-            return true;
+            // Using ContentValues to prevent SQL injection
+            ContentValues values = new ContentValues();
+            values.put("_USERID", uid);
+            values.put("_TAGINFO", taginfo);
 
+            // Fixed table name to t_taginfo and used correct database mDataBaseTagInfo
+            long rowId = mDataBaseTagInfo.insert("t_taginfo", null, values);
+            if (rowId != -1) {
+                Log.v(TAG, "insert Table t_taginfo ok");
+                return true;
+            } else {
+                Log.e(TAG, "insert Table t_taginfo failed");
+                return false;
+            }
         } catch (Exception e) {
-            Log.v(TAG, "insert Table t_user err ,sql: " + sql);
+            Log.e(TAG, "insert Table t_taginfo err");
             return false;
         }
     }
